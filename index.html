@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <title>Mafia - Classic</title>
+    <link rel="icon" type="image/png" href="icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="icons/icon-512x512.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div id="loadingScreen">
+        <div class="spinner"></div>
+        <div class="loading-text">ქალაქი იძინებს...</div>
+    </div>
+
+    <div id="readyScreen" style="display:none;">
+        <div class="ready-content">
+            <div class="logo">
+                <h1>MAFIA ბლიატ</h1>
+                <p>The City of Lies</p>
+            </div>
+            <p>მაფია იმალება ჩვენს შორის. იპოვეთ ისინი, სანამ ყველა მოქალაქე არ განადგურდება.</p>
+            <button class="btn im-ready" onclick="showMainPage()">
+                <i class="fas fa-city"></i> თამაშის დაწყება
+            </button>
+        </div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="container" id="mainContent" style="display:none;">
+        <div class="logo-area" id="logoArea">
+            <div class="logo"><h1>MAFIA</h1></div>
+        </div>
+
+        <div id="setupSection" class="section">
+            <div class="input-with-button">
+                <input type="text" id="playerName" placeholder="მოთამაშის სახელი" />
+                <button class="btn" onclick="addPlayer()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            <div class="player-list" id="playerList"></div>
+            
+            <div class="config-roles">
+                <label class="role-option">
+                    <span>მაფიის რაოდენობა:</span>
+                    <select id="mafiaCount">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                    </select>
+                </label>
+                <label class="role-option"><input type="checkbox" id="roleDoc" checked> ექიმი (Doctor)</label>
+                <label class="role-option"><input type="checkbox" id="roleCop" checked> დეტექტივი (Detective)</label>
+            </div>
+
+            <button class="btn" onclick="startGame()" style="margin-top:20px;">
+                <i class="fas fa-play"></i> როლების დარიგება
+            </button>
+        </div>
+
+        <div id="roleSection" class="section">
+            <div class="turn-header">პირადი ინფორმაცია</div>
+            <h2 id="rolePlayerName" class="highlight-name">...</h2>
+            
+            <div class="role-card" id="roleCard" onclick="revealRole()">
+                <div class="role-card-inner">
+                    <div class="role-card-front" id="roleCardFront">
+                        <i class="fas fa-question-circle role-icon"></i>
+                        <p>შეეხე როლის სანახავად</p>
+                    </div>
+                    <div class="role-card-back" id="roleCardBack"></div>
+                </div>
+            </div>
+            
+            <button class="btn next-player-btn" id="nextRoleBtn" onclick="nextRole()" style="display:none; margin-top:20px;">
+                <i class="fas fa-check"></i> გავიგე
+            </button>
+        </div>
+
+        <div id="nightSection" class="section">
+            <div class="turn-header">ღამე <span id="nightCount">1</span></div>
+            
+            <div id="nightPassView">
+                <i class="fas fa-moon pass-icon"></i>
+                <p>გადაეცი ტელეფონი:</p>
+                <h2 id="nightPlayerName" class="highlight-name">...</h2>
+                <button class="btn btn-gold" onclick="startNightTurn()">
+                    <i class="fas fa-eye"></i> ღამის მოქმედება
+                </button>
+            </div>
+
+            <div id="nightActionView" style="display:none;">
+                <h3 id="nightRoleTitle" class="role-action-title">...</h3>
+                <p id="nightInstruction">...</p>
+                
+                <div class="targets-grid" id="targetsGrid"></div>
+                
+                <button class="btn btn-secondary" id="nightOkBtn" onclick="submitNightAction(null)" style="margin-top:20px">
+                    <i class="fas fa-check"></i> დასრულება
+                </button>
+            </div>
+        </div>
+
+        <div id="morningSection" class="section">
+            <div class="result-title">დილა მშვიდობისა</div>
+            <div id="morningMessage" class="morning-msg">...</div>
+            
+            <button class="btn" onclick="startVoting()">
+                <i class="fas fa-comments"></i> დისკუსია და კენჭისყრა
+            </button>
+        </div>
+
+        <div id="votingSection" class="section">
+            <div class="turn-header">სასამართლო</div>
+            <p>აირჩიეთ ვინ გაუშვათ ციხეში:</p>
+            <div class="targets-grid" id="votingGrid"></div>
+            <button class="btn btn-secondary" onclick="skipVote()">
+                <i class="fas fa-forward"></i> თავის შეკავება
+            </button>
+        </div>
+
+        <div id="gameOverSection" class="section">
+            <div class="result-title" id="winnerTitle">...</div>
+            <div class="winner-trophy"><i class="fas fa-crown"></i></div>
+            <div id="rolesList"></div>
+            <button class="btn btn-secondary" onclick="restartGame()">
+                <i class="fas fa-redo"></i> ახალი თამაში
+            </button>
+            <button class="btn" onclick="showMainPage()">
+                <i class="fas fa-home"></i> მთავარი
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+        }
+    </script>
+</body>
+</html>
